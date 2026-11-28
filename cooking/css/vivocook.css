@@ -12,7 +12,7 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    margin-top: 80px; /* Ajoute une marge au-dessus du contenu pour éviter que le contenu ne soit masqué sous l'en-tête */
+
    
 
 }
@@ -30,12 +30,11 @@ header {
     color: rgb(29, 29, 29);
     background-image: url(../images/background.jpg);
     background-size: cover;
-    position: fixed; /* Fixe l'en-tête en haut de la fenêtre */
+    position: sticky; /* Reste en haut au défilement, sans masquer le contenu même si l'en-tête passe sur plusieurs lignes */
     top: 0; /* Place l'en-tête au sommet de la fenêtre */
     z-index: 1; /* Assure que l'en-tête est au-dessus du contenu de la page */
-    width: 100%;
-
-
+    gap: 10px;
+    box-sizing: border-box;
 }
 
 h1 {
@@ -48,13 +47,62 @@ h1 {
 /* Champs de recherche de l'entête */
 /* --------------------------------------------------------------*/
 
-header input[type=text]{
+header input[type=text],
+header input[type=search]{
     border-width: 1px;
     border-radius: 5px;
     padding: 5px;
     color: white;
     background-color: rgba(25,25,25,1);
     min-width: 300px;
+}
+
+/* --------------------------------------------------------------*/
+/* Boutons de filtre par type                                    */
+/* --------------------------------------------------------------*/
+
+.filtres-type {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.filtre-type {
+    font: inherit;
+    font-size: 0.9em;
+    padding: 5px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 999px;
+    color: white;
+    background-color: rgba(25, 25, 25, 0.85);
+    cursor: pointer;
+}
+
+.filtre-type span {
+    opacity: 0.7;
+    font-size: 0.85em;
+    margin-left: 3px;
+}
+
+.filtre-type:hover {
+    border-color: white;
+}
+
+.filtre-type.actif {
+    background-color: rgb(180, 0, 0);
+    border-color: rgb(180, 0, 0);
+}
+
+.filtre-type:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
+#aucun-resultat {
+    color: white;
+    text-align: center;
+    margin: 40px 0;
 }
 
 header label {
@@ -261,121 +309,260 @@ footer p {
 
 
 /* ------------------------------------------------------*/
-/* Encadré de la recette (Modal)                            */
+/* Fenêtre recette (<dialog>) - style « Magazine »        */
 /* ------------------------------------------------------*/
 
-.myYboxClass{
-  border-radius:40px;
-  overflow:hidden;
-  width: 80%;
+body:has(dialog.recette[open]) {
+  overflow: hidden; /* la page derrière ne défile pas */
 }
 
-.closeYbox{
-	background:#000000;
-	background-size:100% 100%;
-	width:35px;
-	height:35px;
-	position:absolute;
-	top:20px;
-	right:40px;
-	margin:0;
-	padding:0;
-	border:none;
-	outline:none;
-	cursor:pointer;
-	z-index:3;
-  border-radius:40px;
+dialog.recette {
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  width: min(1100px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #141414;
+  color: #e8e8e8;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  line-height: 1.45;
 }
 
-.yBoxFrame{
-	background:#000000;
-	max-width:-webkit-calc(100% - 10px);
-	max-width:calc(100% - 10px);
-	max-height:-webkit-calc(100vh - 10px);
-	max-height:calc(100vh - 10px);
-	z-index:10001;
-	-webkit-transition:all 0.5s ease;
-	transition:all 0.5s ease;
-	-webkit-transform:translate(0,30px);
-	transform:translate(0,30px);
+dialog.recette[open] {
+  animation: apparition-recette 0.25s ease-out;
 }
 
-/* ------------------------------------------------------*/
-/* Détail de la recette*/
-/* ------------------------------------------------------*/
-
-.recetteModal {
-  background-color: rgb(0, 0, 0);
-  border-radius:20px;
-  color: #c3c3c3;
+@keyframes apparition-recette {
+  from { opacity: 0; transform: translateY(20px); }
 }
 
-
-.recetteModal h2{
-  margin: 0px;
-  font-size: 3em;
-  min-height: 2.5em;
-  max-height: 2.5em;
-  overflow: auto;
-  scrollbar-width: thin;
-  padding: 0px;
-  width: calc(100% - 40px);
-  color: #ffffff;
+@media (prefers-reduced-motion: reduce) {
+  dialog.recette[open] { animation: none; }
 }
 
-.recetteModal table{
-  padding: 5px;
+dialog.recette::backdrop {
+  background: rgba(0, 0, 0, 0.75);
 }
 
-.separateur {
-  border-bottom: 1px solid rgb(175, 175, 175); 
-  padding-left: 15px; 
+/* Bouton ✕ : reste visible en haut quand on fait défiler la recette */
+dialog.recette .barre-fermer {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
 }
 
-/* Apparance des puces intégrant les numéros des ingrédients et des étapes*/
-.badgeIngredient {
-  display: inline-block;
-  padding: 0.25em 0.5em;
-  font-size: 100%;
-  text-align: center;
-  vertical-align: baseline;
-  border-radius: 10rem;
-  color: #000000;
-  background-color: #009e37;
-}
-.badgeEtape {
-  display: inline-block;
-  padding: 0.25em 0.5em;
-  font-size: 100%;
-  text-align: center;
-  vertical-align: baseline;
-  border-radius: 10rem;
-  color: #000000;
-  background-color: #ffc107;
+dialog.recette .fermer {
+  margin: 12px 12px 0 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 1.1rem;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
 }
 
-/* Utilisé pour faire des images de jauteur fixe pour l'entete du modal*/
-.div-parente {
+dialog.recette .fermer:hover { background: rgba(0, 0, 0, 0.85); }
+dialog.recette .fermer:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Photo et titre */
+dialog.recette .hero { position: relative; }
+
+dialog.recette .hero img {
+  display: block;
   width: 100%;
-  /* Définissez une hauteur pour la div parente si nécessaire */
-  height: 150px;
-  position: relative;
-  overflow: hidden; /* Cache tout contenu dépassant de la div parente */
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
+  height: min(42vh, 340px);
+  object-fit: cover;
 }
 
-.image-hauteur-fixe {
-  width: 100%; /* La largeur de l'image est de 100% de la largeur de la div parente */
-  height: 150px; /* Hauteur fixe de l'image */
-  object-fit: cover; /* Redimensionne l'image pour remplir la zone définie tout en conservant son ratio d'aspect */
+dialog.recette .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #141414 0%, rgba(20, 20, 20, 0.6) 35%, rgba(20, 20, 20, 0) 70%);
 }
 
+dialog.recette .hero-txt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 28px 18px;
+  z-index: 1;
+}
 
+dialog.recette .type {
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: bold;
+  background: rgb(180, 0, 0);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
 
-/*
-[data-dismiss="modal"] {
+dialog.recette h2 {
+  margin: 8px 0 0;
+  font-size: clamp(1.5rem, 3.5vw, 2.6rem);
+  line-height: 1.1;
+  color: #fff;
+}
+
+/* Temps et source */
+dialog.recette .meta {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 28px 20px;
+}
+
+dialog.recette .meta li {
+  background: #222;
+  border: 1px solid #2f2f2f;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  color: #cfcfcf;
+}
+
+dialog.recette .meta b { color: #fff; }
+dialog.recette .meta a { color: #ff9a8f; text-decoration: none; }
+dialog.recette .meta a:hover { text-decoration: underline; }
+
+/* Ingrédients | Étapes */
+dialog.recette .colonnes {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 0 40px;
+  padding: 0 28px 32px;
+}
+
+dialog.recette h3 {
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2c2c2c;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #ff8a80;
+}
+
+dialog.recette h4 {
+  margin: 18px 0 6px;
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+dialog.recette ul,
+dialog.recette ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Ingrédients à cocher */
+dialog.recette .ingredients label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 7px 0;
+  border-bottom: 1px solid #1f1f1f;
   cursor: pointer;
 }
 
-*/
+dialog.recette .ingredients input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: rgb(180, 0, 0);
+  cursor: pointer;
+}
+
+dialog.recette .ingredients input:checked + span {
+  text-decoration: line-through;
+  color: #6f6f6f;
+}
+
+/* Étapes numérotées, étape en cours surlignée */
+dialog.recette .aide {
+  margin: -4px 0 8px;
+  font-size: 0.8rem;
+  color: #8a8a8a;
+}
+
+dialog.recette .etapes ol.suite {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px dashed #2c2c2c;
+}
+
+dialog.recette .etapes li {
+  counter-increment: etape;
+  position: relative;
+  margin: 4px 0;
+  padding: 8px 10px 10px 50px;
+  border-radius: 10px;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+}
+
+dialog.recette .etapes li::before {
+  content: counter(etape);
+  position: absolute;
+  left: 8px;
+  top: 7px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(180, 0, 0);
+  color: #fff;
+  font-weight: bold;
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+}
+
+dialog.recette .etapes li:hover { background: #1b1b1b; }
+dialog.recette .etapes li:focus-visible { outline: 2px solid #fff; }
+
+dialog.recette .etapes li.courante {
+  background: #2a1212;
+  border-left-color: rgb(220, 40, 40);
+  color: #fff;
+}
+
+dialog.recette .etapes li.faite { color: #6f6f6f; }
+
+dialog.recette .etapes li.faite::before {
+  content: "✓";
+  background: #2f5a2f;
+}
+
+/* Mobile : plein écran, une seule colonne */
+@media (max-width: 700px) {
+  dialog.recette {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  dialog.recette .hero img { height: 34vh; }
+  dialog.recette .hero-txt { padding: 0 18px 14px; }
+  dialog.recette .meta { padding: 6px 18px 18px; }
+  dialog.recette .colonnes { grid-template-columns: 1fr; padding: 0 18px 28px; }
+  dialog.recette .etapes { margin-top: 26px; }
+}
